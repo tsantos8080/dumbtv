@@ -77,6 +77,8 @@ public final class Home extends Activity {
     private String lastFocusedKind;
     private final Map<String, String> lastIds = new HashMap<>();
     private FrameLayout root;
+    private View classic;
+    private Cinema cinema;
     private LinearLayout column;
     private ImageView wall;
     private Aurora aurora;
@@ -216,7 +218,13 @@ public final class Home extends Activity {
         Future<Map<String, Long>> times = recentFor(Catalog.APPS) == null ? null
                 : io.submit(() -> Recent.times(this));
         tv = (TvInputManager) getSystemService(Context.TV_INPUT_SERVICE);
-        setContentView(build());
+        classic = build();
+        FrameLayout screen = new FrameLayout(this);
+        screen.addView(classic);
+        cinema = new Cinema(this, cfg, io, this::openSettings, this::openItem);
+        screen.addView(cinema);
+        cinema.setVisibility(View.GONE);
+        setContentView(screen);
 
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -255,6 +263,10 @@ public final class Home extends Activity {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             loadApps(null);
+            return;
+        }
+        if (cinemaEnabled()) {
+            cinema.catalog(apps.all, inputs.all);
             return;
         }
         int fit = getResources().getDisplayMetrics().widthPixels / (cardSize()[0] + dp(18)) + 1;
@@ -328,11 +340,17 @@ public final class Home extends Activity {
         Filter.wake(this);
         cfg.refresh();
         cfg.visited();
-        if (cfg.version() != applied) apply();
-        else background();
-        refreshRecent();
-        loadLibrary();
-        hero.start();
+        if (cinemaEnabled()) {
+            showCinema();
+        } else {
+            cinema.setVisibility(View.GONE);
+            classic.setVisibility(View.VISIBLE);
+            if (cfg.version() != applied) apply();
+            else background();
+            refreshRecent();
+            loadLibrary();
+            hero.start();
+        }
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_TIME_CHANGED);
         f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -430,6 +448,7 @@ public final class Home extends Activity {
         inFront = false;
         if (current == this) current = null;
         ui.removeCallbacks(idle);
+        cinema.pause();
         hero.stop();
         aurora.stop();
         backdrop.pause();
@@ -469,17 +488,20 @@ public final class Home extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (moving != null) stopMoving();
-        if (resumed) focusFirst();
+        if (cinemaEnabled()) cinema.home();
+        else if (resumed) focusFirst();
     }
 
     @Override
     public void onBackPressed() {
-        focusFirst();
+        if (cinemaEnabled()) cinema.back();
+        else focusFirst();
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (resumed) scheduleIdle();
+        if (cinemaEnabled() && cinema.key(e)) return true;
         if (moving == null) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (e.getKeyCode()) {
@@ -950,8 +972,11 @@ public final class Home extends Activity {
                     }
                 }
                 apps.all = list;
-                render(apps);
-                render(allApps);
+                if (cinemaEnabled()) cinema.catalog(apps.all, inputs.all);
+                else {
+                    render(apps);
+                    render(allApps);
+                }
             });
         });
     }
@@ -980,7 +1005,8 @@ public final class Home extends Activity {
 
     private void loadInputs() {
         inputs.all = Catalog.inputs(this, tv);
-        render(inputs);
+        if (cinemaEnabled()) cinema.catalog(apps.all, inputs.all);
+        else render(inputs);
     }
 
     /** The last-used times to sort {@code kind} by, or null when it keeps the user's order. */
@@ -1260,6 +1286,10 @@ public final class Home extends Activity {
     }
 
     private void tick() {
+        if (cinemaEnabled()) {
+            cinema.tick();
+            return;
+        }
         String mode = cfg.get(Config.CLOCK);
         boolean h24 = "24h".equals(mode) || "auto".equals(mode) && DateFormat.is24HourFormat(this);
         Date now = new Date();
@@ -1405,19 +1435,50 @@ public final class Home extends Activity {
         return new Intent(it.intent);
     }
 
+    private boolean cinemaEnabled() {
+        return "cinema".equals(cfg.get(Config.INTERFACE)) && !locked();
+    }
+
+    private void showCinema() {
+        if (classic.getVisibility() == View.VISIBLE) {
+            libraryGeneration++;
+            hero.setEntries(new ArrayList<>());
+            for (Row row : rows()) {
+                row.strip.removeAllViews();
+                row.grid.removeAllViews();
+            }
+            for (Item item : apps.all) {
+                item.banner = null;
+                item.icon = null;
+                item.artRequested = false;
+            }
+            classic.setVisibility(View.GONE);
+            wall.setImageDrawable(null);
+            wallKey = null;
+            applied = -1;
+        }
+        cinema.setVisibility(View.VISIBLE);
+        cinema.catalog(apps.all, inputs.all);
+        cinema.resume();
+    }
+
     private void open(Tile t) {
-        if (Catalog.isApp(t.kind)) {
-            launch(appIntent(t.item), t.item.id);
+        openItem(t.item, Catalog.isApp(t.kind));
+    }
+
+    private void openItem(Item item, boolean app) {
+        if (app) {
+            launch(appIntent(item), item.id);
             return;
         }
-        Intent own = Input.intent(this, cfg, t.item, Catalog.label(cfg, t.item));
+        Intent own = Input.intent(this, cfg, item, Catalog.label(cfg, item));
         // The built-in screen goes on top of this one in the same task, so BACK returns here. On
         // HOME, Guard's singleTask relaunch clears it, and Keeper finishes it before bringing the
         // task forward (Input.finishIfOpen). NEW_TASK | RESET_TASK_IF_NEEDED on an
         // activity of the task that is already in front only brings that task forward and starts
         // nothing (ActivityStarter.complyActivityFlags), so it is started plainly.
         if (own != null) startActivity(own);
-        else launch(new Intent(t.item.intent), null);
+        else launch(new Intent(item.intent), null);
     }
 
     private void launch(Intent i, String pkg) {
@@ -1502,8 +1563,12 @@ public final class Home extends Activity {
     }
 
     private void appInfo(Tile t) {
+        showAppInfo(t.item);
+    }
+
+    void showAppInfo(Item item) {
         launch(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.fromParts("package", t.item.id, null)), null);
+                Uri.fromParts("package", item.id, null)), null);
     }
 
     private void rename(Tile t) {

@@ -151,4 +151,24 @@
     <string name="choice_library">Banner da biblioteca</string>
     <string name="choice_library_on">Visível</string>
     <string name="choice_library_off">Oculto</string>
+    <string name="cinema_home">Início</string>
+    <string name="cinema_apps">Aplicativos</string>
+    <string name="cinema_video">Vídeo e mídia</string>
+    <string name="cinema_tools">Jogos e utilitários</string>
+    <string name="cinema_quick">Configurações rápidas</string>
+    <string name="cinema_edit">Editar favoritos</string>
+    <string name="cinema_preferences">Preferências</string>
+    <string name="cinema_system">Configurações do Fire TV</string>
+    <string name="cinema_amazon">Início da Amazon</string>
+    <string name="cinema_back">Voltar para fechar</string>
+    <string name="cinema_add">Adicionar ao Início</string>
+    <string name="cinema_remove">Remover do Início</string>
+    <string name="cinema_move">Mover no Início</string>
+    <string name="choice_interface">Interface</string>
+    <string name="choice_interface_cinema">Cinema</string>
+    <string name="choice_interface_classic">Clássica</string>
+    <string name="choice_cinema_fade">Transição do modo Cinema</string>
+    <string name="choice_cinema_fade_on">Ativada</string>
+    <string name="choice_cinema_fade_off">Desativada</string>
+    <string name="cinema_other">Outros aplicativos</string>
 </resources>

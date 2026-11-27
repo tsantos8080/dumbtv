@@ -137,7 +137,11 @@ final class Config {
     /** The banner of hand-picked titles from {@link Library}; hidden anyway while it has none. */
     static final Choice LIBRARY = new Choice("library", "Library banner", "on",
             new String[] {"on", "off"}, new String[] {"Shown", "Hidden"});
-    static final Choice[] CHOICES = {ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY};
+    static final Choice INTERFACE = new Choice("interface", "Interface", "cinema",
+            new String[] {"cinema", "classic"}, new String[] {"Cinema", "Classic"});
+    static final Choice CINEMA_FADE = new Choice("cinema_fade", "Cinema transition", "on",
+            new String[] {"on", "off"}, new String[] {"On", "Off"});
+    static final Choice[] CHOICES = {INTERFACE, CINEMA_FADE, ACCENT, TILES, LAYOUT, POSITION, ORDER, ALL_APPS, LABELS, CLOCK, MEMORY, INPUTS, SWITCH, BACKGROUND, DIM, ROTATE, LOCK, TILE_STYLE, TILE_FILL, CHIPS, LIBRARY};
 
     /** Folder of wallpapers, next to home.conf, that Background › Image file rotates through. */
     static final String WALLPAPERS = "wallpapers";
@@ -442,6 +446,10 @@ final class Config {
             }
         });
         return out;
+    }
+
+    File mediaDir() {
+        return shared;
     }
 
     /** The library folder that holds a library.conf: the app's own first, then the media one. */

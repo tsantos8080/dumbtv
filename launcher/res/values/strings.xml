@@ -155,4 +155,24 @@
     <string name="choice_library">Library banner</string>
     <string name="choice_library_on">Shown</string>
     <string name="choice_library_off">Hidden</string>
+    <string name="cinema_home">Home</string>
+    <string name="cinema_apps">Apps</string>
+    <string name="cinema_video">Video and media</string>
+    <string name="cinema_tools">Games and utilities</string>
+    <string name="cinema_quick">Quick settings</string>
+    <string name="cinema_edit">Edit favorites</string>
+    <string name="cinema_preferences">Preferences</string>
+    <string name="cinema_system">Fire TV settings</string>
+    <string name="cinema_amazon">Amazon Home</string>
+    <string name="cinema_back">Back to close</string>
+    <string name="cinema_add">Add to Home</string>
+    <string name="cinema_remove">Remove from Home</string>
+    <string name="cinema_move">Move on Home</string>
+    <string name="choice_interface">Interface</string>
+    <string name="choice_interface_cinema">Cinema</string>
+    <string name="choice_interface_classic">Classic</string>
+    <string name="choice_cinema_fade">Cinema transition</string>
+    <string name="choice_cinema_fade_on">On</string>
+    <string name="choice_cinema_fade_off">Off</string>
+    <string name="cinema_other">Other apps</string>
 </resources>

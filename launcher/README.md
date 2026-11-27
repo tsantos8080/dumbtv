@@ -458,6 +458,25 @@ Your build is signed with a key `build.sh` creates on first run, and Android wil
 not update the release with it or the other way round. `install.sh` says so; back
 up `home.conf`, then `adb uninstall tv.dumbtv.home`.
 
+## Cinema interface
+
+The Cinema layout has Home and Apps tabs. Left and right browse the favorites on Home.
+Up reaches the tabs and the quick-settings gear. Down returns to the last focused app
+in that tab. OK opens the focused app. Menu or a long press on OK opens its menu.
+Choose Move on Home, use left or right to move the favorite, then press OK to save
+or Back to cancel. Back closes the quick-settings panel and returns focus to the gear.
+
+Preferences → Interface switches to Classic for the original layout and its settings.
+Cinema shares the visible/hidden apps list with Classic and keeps its own favorite order.
+The app catalog uses official marks where available and the installed icon and app name
+otherwise. Its media section falls back to the existing wallpaper for apps without a
+contextual image. Cinema transition controls the 175 ms fade of the new image.
+
+Optional per-app artwork belongs in a `cinema/` directory inside the launcher files
+directory or its external media directory. Use the package name with `-scene.jpg`,
+`-logo.png` or `-banner.jpg`. Scenes are read one at a time. The app grid uses the
+logo file while Home uses the banner for the favorite tile and the logo in the hero.
+
 ## Diagnostics
 
 Logcat has everything under the tag `dumbtvtest`. For problems at boot, when the
